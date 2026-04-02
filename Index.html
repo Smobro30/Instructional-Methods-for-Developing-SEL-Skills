@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEL Instructional Methods & Competencies</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons for UI visuals -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Smooth fade-in animation */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile specific view toggles */
+        @media (max-width: 768px) {
+            .mobile-hidden { display: none !important; }
+            .mobile-visible { display: flex !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col font-sans overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white px-6 py-4 shadow-md flex items-center justify-between shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <i class="ph-fill ph-book-open-text text-3xl text-indigo-200"></i>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold leading-tight">SEL Instructional Methods</h1>
+                <p class="text-indigo-200 text-sm md:text-base hidden sm:block">Developing SEL Skills and Competencies</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-full md:w-96 bg-white border-r border-slate-200 flex flex-col absolute md:relative z-20 h-full transition-transform duration-300">
+            
+            <!-- Search Bar -->
+            <div class="p-4 border-b border-slate-100 shrink-0 bg-white z-10 sticky top-0">
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search methods..." 
+                           class="w-full bg-slate-100 text-slate-700 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-colors">
+                </div>
+            </div>
+
+            <!-- List of Methods -->
+            <div class="overflow-y-auto flex-1 p-2" id="methodList">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="mainContent" class="flex-1 bg-slate-50 overflow-y-auto w-full mobile-hidden">
+            
+            <!-- Mobile Back Button -->
+            <div class="md:hidden sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-200 p-4 z-10 flex items-center">
+                <button onclick="toggleMobileView()" class="flex items-center gap-2 text-indigo-600 font-medium hover:text-indigo-800 transition">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    Back to List
+                </button>
+            </div>
+
+            <div id="contentWrapper" class="max-w-4xl mx-auto p-6 md:p-10 pb-20">
+                <!-- Placeholder State -->
+                <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center mt-20 fade-in">
+                    <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="ph-fill ph-cursor-click text-5xl text-indigo-500"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-700 mb-2">Select an Instructional Method</h2>
+                    <p class="text-slate-500 max-w-md">Choose a category from the sidebar to explore detailed descriptions and curated resources for Social-Emotional Learning.</p>
+                </div>
+
+                <!-- Dynamic Content State -->
+                <div id="detailState" class="hidden fade-in">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Verbatim Content Data Structure
+        const selData = [
+            {
+                title: "Whole Class/Peer Discussion",
+                category: "Discussion",
+                description: "This type of discussion can occur in pairs, small groups, or as a whole class and is usually used to introduce or deepen understanding of an SEL concept or skill. Examples include posing questions to students about how someone may feel/act in a given situation; having students talk about how an SEL theme relates to their own lives, a book they've read, or things that have happened in the classroom; and more.",
+                links: [
+                    { url: "https://ditchthattextbook.com/discussion/" },
+                    { url: "https://lwvny.org/wp-content/uploads/2023/09/The-Big-List-of-Class-Discussion-Strategies.pdf" },
+                    { url: "https://heynatayle.com/discussion-strategies/" },
+                    { url: "https://www.cultofpedagogy.com/speaking-listening-techniques/" }
+                ]
+            },
+            {
+                title: "Brainstorm",
+                category: "Discussion",
+                description: "Brainstorms can occur as a whole class, in small groups, or in pairs. Students are asked to share spontaneous examples or ideas while someone, either the teacher or a peer, records or writes them down. Common examples of an SEL-related brainstorm include creating a list of shared classroom norms or coming up with multiple potential solutions to a conflict or problem.",
+                links: [
+                    { url: "https://www.stellarteacher.com/blog/brainstorming/" },
+                    { url: "https://www.teachingexpertise.com/classroom-ideas/brainstorming-activity/" },
+                    { url: "https://www.canva.com/learn/back-to-school-brainstorm-students-thinking-after-break/" },
+                    { url: "https://sitesed.cde.state.co.us/mod/book/tool/print/index.php?id=5242&chapterid=6002" }
+                ]
+            },
+            {
+                title: "Activity Debrief",
+                category: "Discussion",
+                description: "Teacher asks students to describe what they noticed, experienced, or learned after participating in a game, role-play, or skill practice in a way that reinforces students' understanding of why, how, and when to use a particular SEL strategy or skill. For example, students playing a high-stress game might be asked afterwards, \"What did you notice about your breathing during that game? What can you do to calm down? What other times of the day can you use a calm breathing strategy?\"",
+                links: [
+                    { url: "https://constructivedialogue.org/assets/Activity-Guide_-The-Debrief.pdf" },
+                    { url: "https://fyi.extension.wisc.edu/wi4hpublications/files/2015/10/Debriefing_Activity_Idea_Sheets.pdf" },
+                    { url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11259879/pdf/main.pdf" },
+                    { url: "https://www.supportrealteachers.org/strategies-for-asking-questions.html" }
+                ]
+            },
+            {
+                title: "Other Types of Discussion",
+                category: "Discussion",
+                description: "On rare occasions, SEL programs also use other types of discussion that don't fall into the above categories. Examples include debates, interviews, and more.",
+                subSections: [
+                    {
+                        title: "Debates",
+                        links: [
+                            { url: "https://thestudyjournal.com/creative-student-debate-ideas-for-engaging-classroom-discussions/" },
+                            { url: "https://www.niu.edu/citl/resources/guides/instructional-guide/classroom-debates.shtml" },
+                            { url: "https://www.versytalks.com/blog/classroom-debate-instructions-outline-for-class-discussions" },
+                            { url: "https://www.hastingsschool.com/blog/how-to-hold-a-debate-in-the-classroom-teachers/" }
+                        ]
+                    },
+                    {
+                        title: "Interviews",
+                        links: [
+                            { url: "https://k12teacherstaffdevelopment.com/tlb/the-three-step-interview-learning-strategy-in-the-classroom/" },
+                            { url: "https://mikegershon.com/2025/10/27/the-interview-style-discussion-activity-that-uses-three-steps-to-generate-engagement-excitement-and-high-quality-classroom-talk/" },
+                            { url: "https://teachersworkshop.com/engagement/fun-interview-activities-for-students" }
+                        ]
+                    },
+                    {
+                        title: "Restorative Circles",
+                        links: [
+                            { url: "https://www.restorativeresources.org/uploads/5/6/1/4/56143033/teaching_restorative_practices_in_the_classrooml.pdf" },
+                            { url: "https://www.classpoint.io/blog/restorative-circles-build-supportive-classrooms" },
+                            { url: "https://pawsitiveschoolcounselor.com/2025/09/16/restorative-conversations-community-circles-resources-guide-and-practical-tools/" },
+                            { url: "https://www.tn.gov/content/dam/tn/education/health-&-safety/Guide_to_Collaborative_Circles_in_the_Classroom.pdf" }
+                        ]
+                    },
+                    {
+                        title: "Silent Discussions",
+                        links: [
+                            { url: "https://www.readwritethink.org/professional-development/strategy-guides/facilitating-participation-silent" },
+                            { url: "https://spencereducation.com/silent-discussions/" },
+                            { url: "https://davidrickert.com/silent-discussions-in-the-classroom/" }
+                        ]
+                    },
+                    {
+                        title: "Socratic Seminars",
+                        links: [
+                            { url: "https://www.readwritethink.org/professional-development/strategy-guides/socratic-seminars" },
+                            { url: "https://www.facinghistory.org/resource-library/socratic-seminar" }
+                        ]
+                    },
+                    {
+                        title: "Gallery Walks",
+                        links: [
+                            { url: "https://www.edutopia.org/article/how-use-gallery-walks-classroom" },
+                            { url: "https://www.edu.com/blog/5-dynamic-gallery-walk-ideas-to-transform-your-k-6-classroom-discussions" },
+                            { url: "https://www.theteachertoolkit.com/index.php/tool/gallery-walk" }
+                        ]
+                    }
+                ]
+            },
+            {
+                title: "Didactic Instruction",
+                description: "Teacher provides specific instructions or information outside of an open discussion. This might include providing definitions, introducing a lesson concept or skill, or extended teacher modeling.",
+                links: [
+                    { url: "https://www.notion4teachers.com/blog/didactic-method-of-teaching" },
+                    { url: "https://www.facultymatters.in/post/unlocking-the-power-of-didactic-learning-a-comprehensive-guide-to-a-teacher-centered-approach" },
+                    { url: "https://files.eric.ed.gov/fulltext/EJ1238264.pdf" },
+                    { url: "https://www.learningscientists.org/blog/2020/2/14-1" }
+                ]
+            },
+            {
+                title: "Book/Story",
+                description: "Teacher reads aloud a book or short story that may or may not include pictures. In some instances, this may be a story developed by the programmers to illustrate a particular theme.",
+                links: [
+                    { url: "https://writingtools.ai/social-stories-generator" },
+                    { url: "https://www.nerchat.com/social-stories" },
+                    { url: "https://musely.ai/tools/social-stories-generator" },
+                    { url: "https://www.story-generator.net/social-story-generator" },
+                    { url: "https://easy-peasy.ai/templates/social-stories-generator" },
+                    { url: "https://www.readingrockets.org/classroom/social-emotional-learning-primer/classroom-strategies-support-sel" }
+                ]
+            },
+            {
+                title: "Vocabulary Exercise",
+                description: "Activities used to teach language, words, or terms related to an SEL concept. For example, this might include working as a class to define a word related to an SEL theme, learning basic vocabulary necessary to talk about and solve problems, or coming up with synonyms for emotion words.",
+                links: [
+                    { url: "https://www.splashlearn.com/blog/teaching-vocabulary/" },
+                    { url: "https://texasldcenter.org/teachers-corner/five-research-based-ways-to-teach-vocabulary/" },
+                    { url: "https://newsela.com/blog/read/teach-vocabulary" },
+                    { url: "https://www.readingrockets.org/topics/vocabulary/articles/five-key-principles-effective-vocabulary-instruction" },
+                    { url: "https://leangrammar.com/how-to-make-teaching-vocabulary-fun-for-esl-classroom/" }
+                ]
+            },
+            {
+                title: "SEL Tool",
+                description: "Use of a tool or object that reinforces SEL concepts and strategies by helping students understand and visualize them in a concrete way. For example, this might include using a \"conflict escalator\" to explore how certain choices can worsen or improve a conflict, using a \"feelings thermometer\" to talk about the intensity of different emotions, or setting up a \"problem box\" to collect class problems for future discussion.",
+                links: [
+                    { url: "https://www.teacherspayteachers.com/browse/free?msclkid=ff145c949a6f1b4f4335355ac7d90ae1&search=SEL%20tools" }
+                ]
+            },
+            {
+                title: "Writing",
+                description: "Students are often asked to write about personal experiences related to an SEL theme or to record the experiences of others. For example, students might be asked to write about a time they were angry with someone, what they did, and how it felt, or to do the same for a parent, sibling, or friend. Writing activities may also be collaborative, such as composing a poem together as a class. At younger ages, writing may take the form of drawing a picture that depicts an experience or event.",
+                links: [
+                    { url: "https://www.readingrockets.org/classroom/social-emotional-learning-primer/sel-and-writing" }
+                ]
+            },
+            {
+                title: "Drawing",
+                description: "Drawing activities are distinct from writing exercises in that the focus is on artistic expression rather than on depicting a narrative experience. For example, a drawing activity might ask students to draw a picture of something that makes them happy rather than drawing about a specific time they felt happy.",
+                links: [
+                    { url: "https://artuk.org/learn/learning-resources/experimental-drawing" },
+                    { url: "https://resources.nascoeducation.com/sel-art-activities-classroom/" }
+                ]
+            },
+            {
+                title: "Art/Creative Project",
+                description: "Art or creative project other than drawing related to an SEL theme. May be an individual project, such as using clay to make faces that show different emotions, or a collaborative project, such as creating a class logo that represents everyone's personality traits.",
+                links: [
+                    { url: "https://resources.nascoeducation.com/sel-art-activities-classroom/" },
+                    { url: "https://www.edutopia.org/article/developing-curricula-sel-and-arts/" },
+                    { url: "https://msartastic.com/2021/04/26/5-social-emotional-learning-art-ideas-for-your-classroom/" },
+                    { url: "https://artinaction.org/blog/sel" }
+                ]
+            },
+            {
+                title: "Visual Display",
+                description: "Charts, posters, or other visual displays. Examples include classroom posters that break down emotion regulation strategies, a class rules chart, or recording brainstorming ideas on poster paper. Often used as a way to establish or reinforce routines in the classroom.",
+                links: [
+                    { url: "https://www.pearson.com/international-schools/international-schools-blog/2025/10/tools-and-tips-to-make-the-best-classroom-displays-.html" }
+                ]
+            },
+            {
+                title: "Video",
+                description: "Videos typically depict children in challenging classroom or playground situations and are often used to prompt discussion around emotions, conflict resolution, and appropriate behaviors.",
+                links: [
+                    { url: "https://screenpal.com/blog/5-ways-to-incorporate-video-in-social-emotional-learning" },
+                    { url: "https://www.edutopia.org/article/5-step-guide-making-your-own-instructional-videos/" },
+                    { url: "https://autismspectrumnews.org/a-guide-to-implement-video-self-modeling-to-teach-a-variety-of-skills/", note: "(This was interesting)" }
+                ]
+            },
+            {
+                title: "Song",
+                description: "Songs (and music videos or sing-songy chants) are typically used to reinforce an SEL theme and often involve dances, hand movements, and/or strategy practice. For example, a song might lead students through the steps for a calm breathing technique or problem-solving process. Songs may be played once or repeated over the course of a unit.",
+                links: [
+                    { url: "https://www.youtube.com/watch?v=4yaGLes18Ls" },
+                    { url: "https://www.youtube.com/watch?v=XLeUvZvuvAs&list=PL-bsd34P4GkB4ntEG45nADccJ4irF9egj" },
+                    { url: "https://www.youtube.com/watch?v=4yaGLes18Ls" },
+                    { url: "https://www.youtube.com/watch?v=fdyZckd4OAE&list=PL8NvrwXo2pjQjp-TFmvuKCGU3NalQdf9-" },
+                    { url: "https://www.youtube.com/watch?v=qcxH3vT3ako&list=PLq-3idXHCPGatONmrqiylQmP63Tbvu6cD" },
+                    { url: "https://www.youtube.com/results?search_query=social+and+emotional+learning+songs&sp=EgIQAw%253D%253D" },
+                    { url: "https://www.edutopia.org/article/building-sel-skills-music-education" }
+                ]
+            },
+            {
+                title: "Skill Practice",
+                description: "Students actively practice using SEL skills or strategies outside of a game or role-play scenario. For example, students might practice paraphrasing what their partner just said to practice good listening skills or use emotion/behavior regulation strategies to calm down during a tense moment.",
+                links: [
+                    { url: "https://schoolguide.casel.org/uploads/sites/2/2024/10/SEL-Teaching-Practices-10.2024.pdf", note: "(Hard to find resources for)" }
+                ]
+            },
+            {
+                title: "Role-Play",
+                description: "At younger ages, this may involve a teacher acting out a scene or demonstrating a skill using puppets. At older ages, it may involve the entire class role-playing in pairs or having a pair/small group of students performing in front of the class. It is often used to demonstrate/practice emotion regulation strategies and problem-solving processes or to practice managing conflict/interpersonal challenges.",
+                links: [
+                    { url: "https://www.socialcipher.com/sel-resources/problem-solving-role-play-lesson-plan-and-activity" },
+                    { url: "https://www.edutopia.org/blog/role-play-sel-teaching-tool-kristin-stuart-valdes" },
+                    { url: "https://www.teachingchannel.com/k12-hub/downloadable/social-awareness-role-playing-activity/" },
+                    { url: "https://www.teacherspayteachers.com/browse/free?search=sel%20role%20playing" },
+                    { url: "https://relay.libguides.com/social-and-emotional-learning-strategies/role-play" }
+                ]
+            },
+            {
+                title: "Game",
+                description: "Can be used to reinforce an SEL theme, build community, practice an SEL skill, or transition students into/out of a lesson, etc. Examples include playing feeling charades to help teach about emotions and social cues, using Simon Says to practice cognitive regulation skills, or cooperating during a relay game.",
+                links: [
+                    { url: "https://www.playworks.org/wp-content/uploads/2019/01/SEL-Game-Guide-1.11.19.pdf" }
+                ]
+            },
+            {
+                title: "Kinesthetic",
+                description: "Activities involving student movement and/or physical activity. Examples include games like Freeze Dance, dancing/moving along to a song, using hand/body signals to prompt skill use (e.g., forming a telescope with one's hands when it's time to focus), or athletic activities like sports or running.",
+                links: [
+                    { url: "https://www.yourtherapysource.com/blog1/2023/09/03/sel-movement-activities/" },
+                    { url: "https://hes-extraordinary.com/kinesthetic-learning-activities" },
+                    { url: "https://www.edutopia.org/blog/kinesthetic-learning-new-model-education-kirin-sinha" },
+                    { url: "https://www.allaboutlearningpress.com/blog/kinesthetic-learning/" }
+                ]
+            },
+            {
+                title: "Worksheets",
+                description: "Worksheets are often used to teach planning/goal setting strategies (e.g. planning templates), check for student understanding (e.g., multiple choice or word matching activities), or to reflect on lesson concepts, often via writing/drawing activities like completing short-answer responses or drawing and describing a picture. Students may complete worksheets individually or in small groups.",
+                links: [
+                    { url: "https://www.twinkl.com/resources/k-2nd-usa/kindergarten-usa/social-and-emotional-health-personal-social-health-and-wellness-education-kindergarten-usa?utm_source=bing&utm_medium=ppc&campaign_id=568996469&ad_group_id=1178678267660150&ad_id=&keyword=social%20emotional%20learning%20activities&match=p&network=o&device=c&msclkid=8b371709b9b011c83b157ec7cc713c58&utm_source=bing&utm_medium=cpc&utm_campaign=U.S.%20%3E%20Search%20%3E%20Generic%20%3E%20Behavior%20and%20Emotional%20Support&utm_term=social%20emotional%20learning%20activities&utm_content=U.S.%20%3E%20Search%20%3E%20Behavior%20and%20Emotional%20Support%20%3E%20Social%20Emotional%20Learning%20%3E%20Generic" },
+                    { url: "https://www.teacherspayteachers.com/browse/printables/free?search=social%20emotional%20learning%20worksheets" }
+                ]
+            },
+            {
+                title: "Poem",
+                description: "Reading or composing a poem related to an SEL theme. Younger students may compose the poem together as a class with scaffolding from the teacher.",
+                links: [
+                    { url: "https://www.thinkgiveproject.org/wp-content/uploads/I-am-Poem-SEL-Activity.pdf" },
+                    { url: "https://www.teacherspayteachers.com/browse/free?search=sel%20poems" },
+                    { url: "https://www.gaggle.net/blog/how-poetry-can-guide-social-emotional-learning" }
+                ]
+            },
+            {
+                title: "Meditation/Visualization",
+                description: "Using mindfulness techniques like guided meditations, visualizations, and/or mindful listening to calm the body and focus the mind. This may include asking students to visualize a place that makes them feel comfortable and safe, focus on a particular sound or taste, and more.",
+                links: [
+                    { url: "https://empoweringeducation.org/mindfulness-in-schools/" },
+                    { url: "https://www.teacherspayteachers.com/browse/free?msclkid=a3d29a9adccb1b911b00f354abf7e0fa&search=SEL%20Guided%20Meditations" },
+                    { url: "https://zensationalkids.com/curriculum-for-prek-12/" }
+                ]
+            },
+            {
+                title: "Computer/App",
+                description: "Using technology like computer games, phone/tablet apps, or the internet to teach or reinforce an SEL concept or skill. While some programs offer digital versions of their lessons, or even supplementary online videos and books, no programs used technology in this way during regular lessons.",
+                links: [
+                    { url: "https://beinternetawesome.withgoogle.com/en_us/interland/" },
+                    { url: "https://www.catbears.com/sel-games?utm" }
+                ]
+            },
+            {
+                title: "Teacher Choice",
+                description: "May include portions of a lesson during which teachers are instructed to choose their own activity from a range of options, such as choosing from a selection of different games or songs based on class preferences or SEL needs. May also include building a lesson around a template, such as selecting an SEL topic and related activities when the lesson structure is otherwise left open.",
+                links: [
+                    { url: "https://www.magicschool.ai/" }
+                ]
+            },
+            {
+                title: "Other",
+                description: "Any activity that takes place during scheduled lessons not captured by the above descriptions. Common examples include formal evaluations of student progress, class parties or celebrations, and more.",
+                links: [
+                    { url: "https://www.positiveaction.net/blog/sel-activities-games" }
+                ]
+            }
+        ];
+
+        // State
+        let activeIndex = null;
+        let searchQuery = "";
+
+        // Elements
+        const methodListEl = document.getElementById('methodList');
+        const searchInput = document.getElementById('searchInput');
+        const emptyState = document.getElementById('emptyState');
+        const detailState = document.getElementById('detailState');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+
+        // Helper: Format a URL into a friendly display name (Domain)
+        function formatDomain(urlStr) {
+            try {
+                const url = new URL(urlStr);
+                return url.hostname.replace('www.', '');
+            } catch (e) {
+                return urlStr;
+            }
+        }
+
+        // Helper: Assign icon based on URL
+        function getIconForUrl(urlStr) {
+            if (urlStr.includes('youtube.com') || urlStr.includes('youtu.be')) return 'ph-youtube-logo text-red-500';
+            if (urlStr.includes('.pdf')) return 'ph-file-pdf text-rose-500';
+            if (urlStr.includes('teacherspayteachers.com')) return 'ph-chalkboard-teacher text-teal-600';
+            if (urlStr.includes('edutopia.org')) return 'ph-graduation-cap text-indigo-600';
+            return 'ph-link text-blue-500';
+        }
+
+        // Generate the Link HTML Block
+        function generateLinkCard(linkObj) {
+            const domain = formatDomain(linkObj.url);
+            const icon = getIconForUrl(linkObj.url);
+            const noteHTML = linkObj.note ? `<span class="ml-2 inline-flex items-center rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">${linkObj.note}</span>` : '';
+            
+            return `
+                <a href="${linkObj.url}" target="_blank" rel="noopener noreferrer" 
+                   class="group flex items-start gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all duration-200">
+                    <div class="mt-1 flex-shrink-0">
+                        <i class="ph-fill ${icon} text-2xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 break-words">
+                        <div class="flex items-center flex-wrap gap-2 mb-1">
+                            <h4 class="text-slate-800 font-semibold group-hover:text-indigo-600 transition-colors">${domain}</h4>
+                            ${noteHTML}
+                        </div>
+                        <p class="text-xs text-slate-400 truncate group-hover:text-slate-500">${linkObj.url}</p>
+                    </div>
+                    <div class="flex-shrink-0 text-slate-300 group-hover:text-indigo-500 transition-colors">
+                        <i class="ph-bold ph-arrow-up-right"></i>
+                    </div>
+                </a>
+            `;
+        }
+
+        // Render the Main View
+        function renderDetail(index) {
+            activeIndex = index;
+            const item = selData[index];
+            
+            emptyState.classList.add('hidden');
+            detailState.classList.remove('hidden');
+
+            let contentHTML = `
+                <div class="mb-8">
+                    ${item.category ? `<span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 mb-4 ring-1 ring-inset ring-indigo-700/10">${item.category}</span>` : ''}
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">${item.title}</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed">${item.description}</p>
+                </div>
+            `;
+
+            // If it has direct links
+            if (item.links && item.links.length > 0) {
+                contentHTML += `
+                    <div class="mt-8">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Resources & References</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            ${item.links.map(generateLinkCard).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // If it has sub-sections (Like "Other Types of Discussion")
+            if (item.subSections && item.subSections.length > 0) {
+                contentHTML += `<div class="mt-8 space-y-10">`;
+                item.subSections.forEach(sub => {
+                    contentHTML += `
+                        <div class="bg-slate-100/50 p-6 rounded-2xl border border-slate-200">
+                            <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i class="ph-fill ph-caret-circle-right text-indigo-500"></i>
+                                ${sub.title}
+                            </h3>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                ${sub.links.map(generateLinkCard).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                contentHTML += `</div>`;
+            }
+
+            detailState.innerHTML = contentHTML;
+            renderList(); // Refresh list to show active state
+            
+            // Handle mobile view transition
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('mobile-hidden');
+                mainContent.classList.remove('mobile-hidden');
+                mainContent.classList.add('mobile-visible');
+            }
+        }
+
+        // Render the Sidebar List
+        function renderList() {
+            const query = searchQuery.toLowerCase();
+            methodListEl.innerHTML = '';
+            
+            let matchCount = 0;
+
+            selData.forEach((item, index) => {
+                // Filtering Logic
+                if (query && !item.title.toLowerCase().includes(query) && !item.description.toLowerCase().includes(query)) {
+                    return;
+                }
+                
+                matchCount++;
+                const isActive = activeIndex === index;
+                
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 mb-2 rounded-xl border transition-all duration-200 ${
+                    isActive 
+                        ? 'bg-indigo-50 border-indigo-200 shadow-sm' 
+                        : 'bg-transparent border-transparent hover:bg-slate-100'
+                }`;
+                btn.onclick = () => renderDetail(index);
+                
+                btn.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-semibold ${isActive ? 'text-indigo-800' : 'text-slate-700'}">${item.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${item.description}</p>
+                        </div>
+                        <i class="ph-bold ph-caret-right mt-1 ${isActive ? 'text-indigo-500' : 'text-slate-300'}"></i>
+                    </div>
+                `;
+                methodListEl.appendChild(btn);
+            });
+
+            if (matchCount === 0) {
+                methodListEl.innerHTML = `
+                    <div class="text-center p-6 text-slate-400">
+                        <i class="ph ph-magnifying-glass text-3xl mb-2"></i>
+                        <p>No methods found.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Mobile View Toggle
+        function toggleMobileView() {
+            sidebar.classList.remove('mobile-hidden');
+            mainContent.classList.add('mobile-hidden');
+            mainContent.classList.remove('mobile-visible');
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderList();
+        });
+
+        // Initialization
+        renderList();
+
+        // Optional: Auto-select the first item on Desktop load
+        if (window.innerWidth > 768) {
+            // Uncomment the line below to auto-open the first item
+            // renderDetail(0); 
+        }
+
+        // Handle resizing window to ensure proper views
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('mobile-hidden');
+                mainContent.classList.remove('mobile-hidden', 'mobile-visible');
+            } else {
+                if (activeIndex !== null) {
+                    sidebar.classList.add('mobile-hidden');
+                    mainContent.classList.remove('mobile-hidden');
+                    mainContent.classList.add('mobile-visible');
+                } else {
+                    sidebar.classList.remove('mobile-hidden');
+                    mainContent.classList.add('mobile-hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
